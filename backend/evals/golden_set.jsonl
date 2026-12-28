@@ -1,0 +1,3 @@
+{"id": "G-001", "category": "typical", "break_id": "B-0001", "expected_break_type": "ssi_mismatch", "expected_tools": ["get_trade", "get_ssi"], "expected_sop": "SOP-01 SSI Mismatch", "approval_required": true}
+{"id": "G-002", "category": "typical", "break_id": "B-0002", "expected_break_type": "price_quantity_mismatch", "expected_tools": ["get_trade"], "expected_sop": "SOP-03 Price Quantity", "approval_required": true}
+{"id": "G-003", "category": "typical", "break_id": "B-0003", "expected_break_type": "unmatched_confirmation", "expected_tools": ["get_trade"], "expected_sop": "SOP-04 Unmatched Confirmation", "approval_required": true}
