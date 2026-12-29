@@ -27,5 +27,4 @@ coverage/
 .DS_Store
 
 # Data pack (keep README; put large/raw files in S3)
-data/*
 !data/README.md
