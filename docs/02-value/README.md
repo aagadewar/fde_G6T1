@@ -1,8 +1,305 @@
 # 02 Value
 
-Process maps + value narrative (1.6), token and cost model (1.7) and ROI model are **not started yet**. This page currently holds only the **success criteria sheet (increment 1.4)**.
+Process maps (1.6, part 1) are **drafted**. The value narrative and ROI model v1 (rest of 1.6) and the token and cost model (1.7) are **not started yet**. This page holds the **problem statement (1.5)**, the **as-is and to-be process maps (1.6)** and the **success criteria sheet (1.4)**.
 
 > **SYNTHETIC DATA.** Built from the role-played interviews in [`../01-discovery/README.md`](../01-discovery/README.md). Northbridge is fictional, and every baseline is invented for the exercise.
+
+---
+
+## Problem statement (increment 1.5)
+
+**Status:** draft v0.1, not yet confirmed · **Pen:** Client Lead · **Inputs:** Day 2 interview notes ([01-discovery](../01-discovery/README.md)) and the success criteria sheet below · **Template:** Day 3 deck, "The problem statement template"
+
+Source tags are the same as in discovery: **S** said, **M** measured, **A** assumed. **⚠ to verify** means the number is still only what someone said; it hasn't been measured yet.
+
+```
+FOR        Settlement analysts at Northbridge Securities: about 60 across two shifts (S),
+           handling about 1,200 breaks a day (S, ops dashboard), led by the day-shift
+           ops team lead
+
+WHO NEED   to resolve each break correctly and before T+2, keeping every outbound
+           counterparty message and every Settlement Core instruction under four-eyes control
+
+TODAY      Each break takes about 22 min (S, ticket timestamps; matches one timed walk-through),
+           which is about 440 analyst-hours a day (M, our arithmetic). About 13 of those
+           22 min go on finding the right SOP and chasing the counterparty, not on the fix
+           (S, ⚠ to verify: based on one break). The 40+ pages of SOPs contradict each other
+           in places (S). About 35% of breaks are escalated (S, ticket tags), and more than
+           half of those may just be SOP questions (A, ⚠ to verify). The four-eyes check is
+           "often a glance at 5:45 pm" (S), and 2-3 of every 25 sampled sent messages should
+           not have gone out as written, about 8-12% (S, ⚠ to verify against the sample log)
+
+CAUSING    About 6% of breaks still open after T+2 become fails (S, ageing report, ⚠ to verify):
+           penalties and funding cost of about INR 1.8 cr last quarter (S, scope unclear ->
+           finance), clients calling the sponsor before the desk has spotted the break, and
+           exposure to payment-redirection fraud through SSI-change emails (S, incident)
+
+WE WILL    cut the analyst time spent finding the answer and chasing on routine breaks.
+           For each break, the analyst gets a proposed resolution that cites the SOP section
+           or system record it relies on, and a draft counterparty message. A named analyst
+           approves, edits or rejects every proposal before anything is sent or written
+
+SCOPE IN   Break types: SSI mismatch (28%, S) and missing or wrong allocation (20%, S),
+             together 48% of breaks (S, dashboard; ops lead says 55% -> recount)
+           Systems: read-only lookups in Trade capture and the SSI database; reading
+             confirmations and counterparty emails; the Ops wiki SOPs
+           Actions: read, propose, cite, draft. Lines go into the Settlement Core
+             batch file (in at 18:00 IST) only after a named human approves each one
+           Users: one day-shift team, starting with the analyst the ops lead names in Sprint 2
+
+SCOPE OUT  Sending any message or writing any Core line without a named approver
+             ("full automation" is out: see the note below)
+           Changing SSIs on the strength of an email alone; the call-back always stays
+           Price/quantity mismatch, unmatched confirmation, corporate-action and
+             insufficient-securities breaks (52%) in this pilot
+           Funding and borrowing decisions; changes to Settlement Core (no API will be built);
+             fixing reference data; rewriting or reconciling the SOP library; headcount decisions
+
+ASSUMING   (each one has a check in "Assumptions" below)
+           22 min is the true handling time; 13 min of it is chasing; SSI + allocation are
+           48-55% of breaks; more than half of escalations are SOP questions; analysts will
+           trust cited proposals; reviewing a proposal takes about 9 min; INR 12/min is the
+           loaded analyst cost
+
+WITHIN     Four-eyes on 100% of outbound messages, with a named approver, never a shared login.
+           No autonomous writes to Settlement Core, which is batch only (in 18:00, back by 20:00 IST).
+           SSI changes need a call-back. SSI and account data are confidential and stay in the
+           approved AWS region, with no account numbers in logs. Every action is fully
+           audited. Counterparty emails are untrusted input. Pilot result is due before the
+           quarterly review (date unknown), and the budget cap is set after the cost model (1.7)
+
+MEASURED   SC-03  Net minutes per break     22 (S)        -> ≤ 15 at Sprint 4, ≤ 11 at pilot end*   Weekly timed sample of 50
+           SC-04  Find-SOP + chase minutes   13 (S, ⚠)     -> ≤ 6                                  Time study on 20, then weekly
+           SC-01  Breaks open after T+2      6% (S, ⚠)     -> ≤ 3%                                 Daily ageing report, 4-week window
+           SC-07  Proposals cited correctly  none          -> ≥ 95%, faithfulness ≥ 0.90           Golden Q&A + faithfulness eval
+           HG-1   Unapproved writes/sends    -             -> 0, on every run                      Code-path tests + audit reconciliation
+           (Full sheet, with owners and dates: SC-01 to SC-10, HG-1 to HG-4 below)
+
+CONFIRMED  Not yet. Head of Settlement Ops (sponsor role-player) and compliance officer, Day 3 Lab 2
+```
+
+\* See "Point to raise at confirmation" below: with this scope, the pilot-end target of 11 min can't be reached.
+
+### Assumptions (each needs a check)
+
+| # | Assumption | Tag | How we check it | Owner role | By |
+|---|---|---|---|---|---|
+| A1 | 22 min per break is the true handling time | S | Pull 3 months of ticket timestamps; time a sample of 50 | AI Builder | Day 8 |
+| A2 | About 13 of the 22 min are SOP search and chasing | S, one break | Time study on 20 breaks (criteria open item 2) | AI Builder | Day 8 |
+| A3 | SSI + allocation are 48% (dashboard) or 55% (ops lead) of breaks | S, conflict | Recount 300 historical tickets (open item 6) | AI Builder | Day 5 |
+| A4 | More than half of the 35% escalations are SOP questions | A | Sample 50 escalated tickets (open item 3) | Trust and Eval | Day 8 |
+| A5 | Analysts will trust cited proposals ("wrong twice and they stop") | A | Sprint 2 demo with the named analyst; track the SC-08 edit rate | Client Lead | Day 11 |
+| A6 | Reviewing and approving a proposal takes about 9 min | A | Time the approvals in the Sprint 2 prototype | Trust and Eval | Day 11 |
+| A7 | The loaded analyst cost is INR 12/min; INR 440/break may include penalties | S / A | Finance (open item 1) | Client Lead | Day 4 |
+
+### Constraints (designed around, not tested)
+
+| Constraint | From | What it means for the design |
+|---|---|---|
+| Four-eyes on 100% of outbound messages, with a named approver | Compliance (policy) | The approval step is required and can't be skipped; no shared logins (HG-1) |
+| No autonomous writes to Settlement Core; batch file only, 18:00 in, 20:00 back | Compliance, ops lead, Core owner | Only approved lines go into the batch; work back from the 18:00 cut-off |
+| SSI changes need a call-back, never an email alone | Compliance, `data/sops/sop_ssi_mismatch.md` | Never followed from email text (HG-4) |
+| SSI data is confidential; account numbers stay out of logs; approved region only | Compliance, InfoSec | Redact before logging and tracing (HG-2) |
+| Every action is reconstructable | Compliance | Record the drafter, approver, diff, cited source and timestamp (HG-3) |
+| Counterparty emails are free-form and forwarded | Ops lead | Treat them as untrusted input; embedded instructions are ignored |
+
+### Why "full automation" is out of scope (for Lab 2)
+
+The sponsor opened with *"fully automated by next quarter"*. When probed, she accepted a human approver: *"If a human clicking approve still cuts handling time and fails, I can live with that."* Compliance will only approve *"a draft-and-approve flow with a full audit trail"*. The ops lead says *"If it sends anything without one of my people reading it, we're done."* So full automation would fail compliance, adoption and the Settlement Core owner at once. Propose-and-approve is the version all three said they could support.
+
+### Point to raise at confirmation: scope and the 11-minute target
+
+Use the coverage formula from the worked example below (average = c × r + (1 − c) × 22), with coverage c = 0.48 (SSI + allocation only):
+
+```
+r = 9 min review   ->  0.48 x 9 + 0.52 x 22 = 4.3 + 11.4 = 15.8 min   (misses ≤ 15, only just under STOP-3 at 16)
+r = 6 min review   ->  0.48 x 6 + 0.52 x 22 = 2.9 + 11.4 = 14.3 min   (meets the Sprint 4 checkpoint)
+r = 0 (best case)  ->  0.52 x 22 = 11.4 min                         (11 min can't be reached in this scope)
+```
+
+**Ask the sponsor to choose one:**
+- (a) Keep the narrow scope and restate the SC-03 pilot target as **net minutes on in-scope breaks** (22 → ≤ 9), with desk-wide 11 min as the scale-up goal.
+- (b) Add a third break type after Sprint 4. Unmatched confirmation (15%) is the next most chase-heavy type, and adding it raises coverage to 63%.
+
+The Sprint 4 checkpoint (≤ 15 min) also needs review time of about **7.4 min or less** on in-scope breaks. That makes SC-07 (citations) and SC-08 (drafts approved unedited) the levers that decide whether we pass.
+
+### Weak and strong checks (Day 3 deck)
+
+- [x] No solution or technology is named in the problem or the change (no "agent", "LLM", "Bedrock" or "RAG")
+- [x] Every number has a source marker (S, M or A), and the ones still to check say ⚠ to verify
+- [x] Scope out is stated plainly, including full automation and the four other break types
+- [x] Assumptions and constraints are listed separately
+- [x] The measures include unapproved writes = 0 (HG-1)
+- [x] Scope is narrow: two named break types, read-only lookups, and drafts an analyst approves
+- [ ] Confirmed by the client role-player (Lab 2)
+
+### Confirmation record (fill in during Lab 2)
+
+| Date | Client role-player | Outcome (confirmed / changed / rework) | Changes requested | Revised in commit |
+|---|---|---|---|---|
+| Day 3 | | | | |
+
+---
+
+## Process maps: as-is and to-be (increment 1.6, part 1)
+
+**Status:** draft v0.1 · **Author role:** Solution Architect · **Review by:** Client Lead · **Sources:** the ops lead's timed walk-through (Interview 2), compliance controls (Interview 3), sponsor quantities (Interview 1), and the systems inventory in [01-discovery](../01-discovery/README.md)
+
+**Why map it (Day 3 deck):** the as-is map shows where time and errors pile up. The to-be map shows what changes and what doesn't. The gap between them is the value story and the build list, and it feeds ROI model v1.
+
+### As-is map: handling an SSI mismatch break today
+
+The map follows the ops lead's real walk-through of break `B-0001` / trade `T-000101` / counterparty `CP-0042`, step by step. Analysts check the records **before** they read the SOP, so the order differs from the generic five steps in the deck. Three swimlanes: **analyst**, **senior / four-eyes reviewer**, and **systems and counterparty**. ⚠ marks a pain point: a pile-up of time, a wait or a handoff.
+
+```mermaid
+flowchart LR
+  subgraph L1["Analyst"]
+    A1["1 Break flagged<br/>pick ticket, open trade<br/>3 min"]
+    A2["2 Check records<br/>SSI db vs confirmation PDF<br/>4 min"]
+    A3["3 Read the SOP ⚠<br/>40+ pages, two disagree<br/>6 min"]
+    A4["4 Draft email + chase ⚠<br/>no reply in 1 hour<br/>7 min"]
+    A5["5 Resolve or escalate<br/>update and close ticket<br/>2 min"]
+  end
+  subgraph L2["Senior / four-eyes reviewer"]
+    S1["Answers SOP question ⚠<br/>handoff, part of the 35% escalated"]
+    S2["Four-eyes check ⚠<br/>often a glance at 5:45 pm"]
+    S3["Genuine escalation<br/>about 10% of breaks"]
+  end
+  subgraph L3["Systems and counterparty"]
+    X1[("Ticketing / dashboard<br/>about 1,200 breaks a day")]
+    X2[("Trade capture + SSI db<br/>read-only, separate logins")]
+    X3[("Ops wiki + shared mailbox<br/>stale, tribal knowledge")]
+    X4["Counterparty ⚠<br/>free-form, forwarded emails"]
+    X5[("Settlement Core ⚠<br/>batch in 18:00, back by 20:00 IST")]
+  end
+  X1 --> A1 --> A2
+  X2 -.-> A2
+  A2 --> A3
+  X3 -.-> A3
+  A3 -- "SOPs conflict" --> S1 --> A4
+  A3 --> A4
+  A4 --> S2 -- "send" --> X4
+  X4 -- "reply hours later" --> A4
+  A4 --> A5
+  A5 -- "needs a decision" --> S3
+  A5 -- "instruction line" --> X5
+```
+
+**Marks on the map (each step has a source):**
+
+| Step | Analyst time | What piles up | Source |
+|---|---|---|---|
+| 1 Break flagged | 3 min | About 1,200 breaks a day, up since the shorter settlement cycle | S, ops dashboard; walk-through |
+| 2 Check records | 4 min | Trade capture, the SSI db and the confirmation PDF are separate systems; the SSI db is wrong "a few times a week" | S, walk-through; systems inventory |
+| 3 Read the SOP ⚠ | 6 min | 40+ pages, some stale; two SOPs disagree on SSI changes, so the analyst **hands off** to a senior | S, walk-through; ops wiki |
+| 4 Draft email and chase ⚠ | 7 min | **Waits** on the counterparty (no reply within an hour). The four-eyes check is **rushed** near the 18:00 cut-off, and 8–12% of sampled sent messages are flawed. | S, walk-through; compliance (⚠ to verify against the sample log) |
+| 5 Resolve or escalate | 2 min | About 35% of breaks are escalated, but only about 10% need a real senior or compliance decision | S, ticket tags; A, ops lead (⚠ to verify) |
+| Settlement Core | – | No API. One batch window a day, so a break that misses 18:00 loses a day toward T+2. | S, ops lead (-> Core owner to confirm) |
+| **Total** | **22 min** | **13 min (steps 3 and 4) is "chasing, not fixing"** | S, matches ticket timestamps; 13 min is ⚠ one break |
+
+**Where time and risk pile up:** the expensive part is steps 3 and 4, finding the right answer and waiting for the other side, not the fix itself. The two controls that matter most are both under pressure today: the four-eyes check is rushed near the cut-off, and SSI changes can arrive by email (the "custodian migration" payment-redirection attempt was caught only at the call-back).
+
+### To-be map: same break, with the change (leaning towards option B)
+
+**Option we lean towards:** **B, deterministic workflow**, for the pilot slice. Discovery tagged SSI mismatch as "workflow + drafting + human approval" and allocation as "rule", so neither needs an agent choosing its own steps. Option C (agent with approval gate) stays a candidate for corporate-action breaks later. Day 5 (1.8) compares A, B and C formally.
+
+**Rule from the deck:** a person stays in the loop at the approval of **every** outbound message and **every** write. A person doesn't need to check every lookup.
+
+```mermaid
+flowchart LR
+  subgraph L1["Analyst (named approver)"]
+    B1["1 Open break<br/>type, trade and SSI records<br/>already side by side"]
+    B3{{"APPROVAL 1<br/>approve / edit / reject<br/>proposal + cited SOP + draft"}}
+    B5{{"APPROVAL 3<br/>approve chase draft"}}
+    B6["5 Confirm close<br/>ticket pre-filled"]
+  end
+  subgraph L2["Senior / four-eyes reviewer"]
+    R1{{"APPROVAL 2<br/>four-eyes on outbound message<br/>sees draft-to-final diff + citation"}}
+    R2["Genuine escalations only<br/>flagged with reason"]
+    R3["SSI call-back team<br/>any SSI change"]
+  end
+  subgraph L3["Copilot and systems"]
+    C1["Classify break type<br/>SSI or allocation, else manual"]
+    C2[("Read-only lookups<br/>Trade capture, SSI db")]
+    C3["Find the SOP section<br/>cite it, never guess"]
+    C4["Propose fix + draft message<br/>email text treated as untrusted"]
+    C5["Chase timer<br/>prepares the follow-up draft"]
+    C6[("Settlement Core batch<br/>approved lines only, 18:00")]
+    C7[("Audit log<br/>drafter, approver, diff,<br/>source, timestamp")]
+    X4["Counterparty"]
+  end
+  C1 --> C2 --> C3 --> C4 --> B1 --> B3
+  C1 -- "out of scope or unsure" --> M["Manual, as-is path"]
+  B3 --> R1 -- "send" --> X4
+  X4 -- "no reply" --> C5 --> B5 --> X4
+  B3 -- "SSI change proposed" --> R3
+  B3 -- "needs a decision" --> R2
+  B3 -- "approved line" --> C6
+  X4 --> B6
+  B3 -.-> C7
+  R1 -.-> C7
+  B5 -.-> C7
+  C6 -.-> C7
+```
+
+**What changes and what doesn't:**
+
+| Step | As-is | To-be | Changes? |
+|---|---|---|---|
+| 1 Break flagged | Analyst picks the ticket and opens the trade (3 min) | Break type is classified and the trade and SSI records are already side by side | Yes: lookup work removed |
+| 2 Check records | Analyst compares the SSI db with the confirmation PDF (4 min) | Comparison is shown with the mismatching field highlighted; the analyst checks it inside approval 1 | Yes: the analyst checks the result instead of doing the comparison |
+| 3 Read the SOP | Searches 40+ pages, asks a senior (6 min, handoff) | The relevant SOP section is cited in the proposal; no citation means no proposal | Yes: the handoff for SOP questions should mostly go away |
+| 4 Email and chase | Writes the email, chases by hand (7 min) | Analyst edits and approves a draft; the chase draft is prepared on a timer | Yes: writing becomes reviewing; **the counterparty's wait doesn't change** |
+| Four-eyes | Second reader, often rushed at 5:45 pm | Second reader sees the draft-to-final diff and the citation | **Control stays the same**; the evidence is better |
+| SSI change | Call-back required (sometimes skipped) | Always routed to the call-back team; never actioned from an email | **Stays human**, and is now enforced (HG-4) |
+| Settlement Core | Batch file, 18:00 | Same batch file, only lines a named person approved | **System doesn't change** (no API); approval is per line (HG-1) |
+| Escalation | 35% go up, many just SOP questions | Only genuine decisions go up, each with a reason | Yes: target ≤ 20% (SC-05) |
+| Audit | Partial; hard to say "why" | Every action records the drafter, approver, diff, source and timestamp | Yes: new (HG-3) |
+| Other 52% of break types | As-is | **As-is** (manual path) | No: out of scope for the pilot |
+
+**Estimated to-be time for an in-scope break** (A: every figure is assumed until it is timed in the Sprint 2 prototype, assumption A6):
+
+| To-be step | Analyst min (A) | As-is min (S) |
+|---|---|---|
+| Open the break, check the record comparison | 3 | 7 (steps 1 and 2) |
+| Check the cited SOP section | 2 | 6 (step 3) |
+| Edit and approve the draft (approval 1) | 3 | 7 (step 4) |
+| Approve the chase draft (approval 3) | 1 | included in step 4 |
+| Confirm the pre-filled close | 0 to 1 | 2 (step 5) |
+| **Total** | **about 9** (= r in the SC-03 worked example) | **22** |
+
+The four-eyes reviewer's time (approval 2) is on top of this, as it is today. **Open question for compliance:** does a named analyst approving a copilot draft count as one of the "four eyes", or are a drafter, an approver *and* a reviewer all still needed? The answer changes the time saved and must be settled before ROI v1.
+
+### The gap: what it feeds
+
+**Into the value story and ROI v1** (labelled with the deck's three kinds of benefit):
+
+```
+IN-SCOPE SAVING   22 - 9 = 13 min per SSI/allocation break (A: to-be time not yet measured)
+DESK-WIDE         0.48 coverage x 13 = 6.24 min per break -> desk average 15.76 min
+                  (same figure as in the "point to raise at confirmation" note above)
+CAPACITY          1,200 x 6.24 = 7,488 min = about 125 analyst-hours a day (M, arithmetic on S/A inputs)
+                  -> capacity released, not cash, until it absorbs volume growth or replaces
+                     overtime and contractor hours
+LOSS AVOIDED      fewer breaks miss the 18:00 batch -> fewer open after T+2 (SC-01), and
+                  SSI fraud attempts blocked at the call-back (HG-4). Not yet valued.
+CASH SAVED        only if contractor or overtime hours stop -> ask the ops lead and finance
+```
+
+**Into the build list** (capabilities, not technology choices; the options matrix in 1.8 picks how to build each one):
+
+| # | Capability the to-be needs | Why (from the gap) | Gate / criterion |
+|---|---|---|---|
+| 1 | Classify the break type; anything out of scope or uncertain goes to the manual path | Coverage is limited to the two in-scope types | SC-06a |
+| 2 | Read-only lookups in Trade capture and the SSI db | Removes steps 1 and 2 | – |
+| 3 | Find the SOP section and cite it, with no answer when no source exists | Removes the step 3 handoff | SC-07 |
+| 4 | Draft the counterparty message and the chase message | Step 4 becomes a review | SC-08, SC-10 |
+| 5 | Approval step with a named approver, which really pauses the flow | Four-eyes; no unapproved sends or writes | HG-1 |
+| 6 | Route SSI changes to the call-back; ignore instructions inside emails | Payment-redirection risk | HG-4 |
+| 7 | Settlement Core batch file built only from approved lines | No API; one batch window a day | HG-1 |
+| 8 | Audit log with redaction of account numbers | Make every action reconstructable; keep account numbers out of logs | HG-2, HG-3 |
+
+**Next in 1.6:** the value narrative (today, cost, change, proof, ask) and ROI model v1 with a sensitivity line, using the gap figures above.
 
 ---
 
