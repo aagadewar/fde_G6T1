@@ -1,6 +1,6 @@
 # 02 Value
 
-Process maps (1.6, part 1) are **drafted**. The value narrative and ROI model v1 (rest of 1.6) and the token and cost model (1.7) are **not started yet**. This page holds the **problem statement (1.5)**, the **as-is and to-be process maps (1.6)** and the **success criteria sheet (1.4)**.
+Increment 1.6 (process maps, value narrative and ROI model v1) is **drafted**. The token and cost model (1.7) is **not started yet**. This page holds the **problem statement (1.5)**, the **process maps, value narrative and ROI v1 (1.6)** and the **success criteria sheet (1.4)**.
 
 > **SYNTHETIC DATA.** Built from the role-played interviews in [`../01-discovery/README.md`](../01-discovery/README.md). Northbridge is fictional, and every baseline is invented for the exercise.
 
@@ -299,7 +299,139 @@ CASH SAVED        only if contractor or overtime hours stop -> ask the ops lead 
 | 7 | Settlement Core batch file built only from approved lines | No API; one batch window a day | HG-1 |
 | 8 | Audit log with redaction of account numbers | Make every action reconstructable; keep account numbers out of logs | HG-2, HG-3 |
 
-**Next in 1.6:** the value narrative (today, cost, change, proof, ask) and ROI model v1 with a sensitivity line, using the gap figures above.
+---
+
+## Value narrative (increment 1.6, part 2)
+
+**Status:** draft v0.1 · **Author role:** Client Lead · **Review by:** Trust and Eval · **Audience:** Head of Settlement Ops (sponsor), as a one-minute read. This is the first draft of the Day 19 executive readout.
+
+Rule from the deck: lead with the client's own numbers, use plain words, name no model, and make a specific ask.
+
+```
+TODAY    Your desk handles about 1,200 breaks a day, at about 22 minutes each: about
+         440 analyst-hours a day. Thirteen of those 22 minutes go on finding the right
+         SOP and chasing the counterparty, not on the fix. About 35% of breaks are
+         escalated, and many of those are only SOP questions.
+
+COST     About 6% of breaks are still open after T+2 and become fails: about INR 1.8 crore
+         in penalties and funding cost last quarter, and clients calling you before your
+         team has spotted the break. Each break costs about INR 264 in analyst time alone.
+         The four-eyes check is rushed near the 18:00 cut-off, and one SSI-change email
+         this year was a payment-redirection attempt.
+
+CHANGE   For SSI and allocation breaks, about half the desk's volume, each analyst gets
+         the records already compared, the SOP section that applies, and a draft message.
+         A named analyst approves, edits or rejects every action before anything is sent
+         or written. Four-eyes, the SSI call-back and the 18:00 batch all stay; every
+         action is recorded. In-scope breaks should drop from about 22 to about 9 minutes.
+
+PROOF    We will report, weekly: net minutes per break (22 -> ≤ 15 desk-wide at Sprint 4),
+         escalation rate (35% -> ≤ 20%), breaks open after T+2 (6% -> ≤ 3%), cost per break,
+         and unapproved sends or writes, which must be zero on every run.
+
+ASK      An 8-week pilot on SSI mismatch and allocation breaks for one day-shift team, with
+         the analyst the ops lead names. Build about INR 12M (assumed; 1.7 will firm it up),
+         run cost at most about INR 0.12M over the 8 weeks. Three decisions from you: the
+         budget cap, the pilot end date, and how we treat the 11-minute target (see above).
+```
+
+**Outputs and outcomes** (sponsors fund outcomes; we report outputs only to explain them):
+
+| Output (what we build) | Outcome (what changes for the desk) | Measure |
+|---|---|---|
+| Proposals with records already compared | Faster resolution | SC-03 net minutes per break |
+| SOP answers with citations | Fewer escalations that are just SOP questions | SC-05 escalation rate |
+| Drafts and chase drafts | Less chasing; fewer breaks miss the 18:00 batch | SC-04 chase minutes, SC-01 open after T+2 |
+| Approval step and audit log | No unsafe writes; every action can be reconstructed | HG-1 = 0, HG-3 = 100% |
+
+---
+
+## ROI model v1 (increment 1.6, part 3)
+
+**Status:** draft v0.1 · **Author role:** Client Lead, with Trust and Eval for the sensitivity line · **Confidence:** low. Most inputs are said (S), not measured; the to-be time and both costs are assumed (A). Treat the result as a direction, not a forecast.
+
+### Inputs (every one has a source and a marker)
+
+| # | Input | Value | Tag | Source / how to firm it up |
+|---|---|---|---|---|
+| I1 | Breaks a day | 1,200 | S | Sponsor, ops dashboard |
+| I2 | Working days a year | 250 | A | Deck default -> confirm the desk calendar |
+| I3 | As-is handling time | 22 min | S | Ticket timestamps; matches one walk-through |
+| I4 | To-be analyst time on an in-scope break (r) | 9 min | A | To-be estimate above -> time in the Sprint 2 prototype (A6) |
+| I5 | Coverage: share of breaks in scope (c) | 48% | S | Dashboard: SSI 28% + allocation 20% (ops lead says 55% -> recount, A3) |
+| I6 | Loaded analyst cost | INR 12/min | S | Sponsor quoting finance -> confirm with finance (A7). The deck example uses INR 20. |
+| I7 | Run cost per break (model + infrastructure) | INR 5 | A | Deck placeholder -> token and cost model (1.7). Charged on **all** 1,200 breaks, because every break is classified (conservative). |
+| I8 | Build cost, one-time | INR 12M | A | Deck placeholder -> 1.7 and the options matrix (1.8) |
+| I9 | Fail penalties + funding cost | INR 1.8 cr a quarter = INR 72M a year | S | Sponsor; scope unclear -> finance |
+| I10 | Share of fails avoided | Half of the in-scope share: 0.48 × 0.5 | A | Sponsor wants "halved"; fail share by break type is unknown -> ageing report by type |
+
+Not valued in v1: the senior analysts' time released by fewer escalations (180 fewer a day at 35% -> 20%, but time per escalation is unknown); four-eyes reviewer time (assumed unchanged); fraud avoided (one attempt, caught at the call-back; no basis for a frequency).
+
+### The model
+
+```
+SAVING      in-scope: 22 - 9 = 13 min;  desk-wide: 0.48 x 13 = 6.24 min per break (22 -> 15.76)
+BENEFIT     6.24 x 1,200 x 250 x INR 12        = INR 22.46M a year     [capacity released]
+RUN COST    INR 5 x 1,200 x 250                = INR  1.50M a year
+NET         22.46 - 1.50                       = INR 20.96M a year
+BUILD       INR 12M one-time (A)
+PAYBACK     12 / 20.96                         = 0.57 years, about 6.9 months
+ROI YEAR 1  (20.96 - 12) / 12                  = 75%
+
+UPSIDE      fewer fails: 72M x 0.48 x 0.5      = INR 17.28M a year     [loss avoided, ⚠ A]
+WITH UPSIDE net 38.24M, payback 3.8 months, ROI year 1 219%
+```
+
+**The base case counts only released time, and time isn't cash.** About 125 analyst-hours a day (about 17 FTE at 7.5 hours) is capacity. It becomes money only if it absorbs the volume growth from the shorter settlement cycle, or if contractor and overtime hours stop. So a sponsor would only see this payback in cash if (a) the desk would otherwise hire for that growth, or (b) the loss-avoided line is confirmed by finance.
+
+### Three kinds of benefit
+
+| Kind | Line in the model | Value a year | Tag | What would make it real |
+|---|---|---|---|---|
+| **Capacity released** | 6.24 min × 1,200 breaks × 250 days | INR 22.46M (about 125 hours a day) | A on S inputs | A decision on what the time is used for: volume growth, fewer escalations, better four-eyes checks |
+| **Loss avoided** | Half of fails on in-scope types | INR 17.28M (upside only) | ⚠ A | Ageing report by break type; finance to split penalties from funding cost |
+| **Cash saved** | Contractor or overtime hours that stop | Not valued: INR 0 in v1 | – | Ask the ops lead how many of the 60 are contractors, and finance whether any hours would really stop |
+
+### Cost per break: check against SC-02
+
+```
+AS-IS       22 min x INR 12                                   = INR 264  (labour only)
+TO-BE       in-scope break: 9 x 12 + 5                        = INR 113
+            desk average:   15.76 x 12 + 5                    = INR 194
+SC-02       target ≤ INR 175 at Sprint 4  -> needs desk average ≤ 14.2 min -> r ≤ 5.7 min
+            target ≤ INR 140 at pilot end -> needs ≤ 11.25 min -> not reachable at 48% coverage
+```
+
+**This is a second reason for the scope decision raised at confirmation.** At 48% coverage the base case misses both SC-02 targets as well as the 11-minute SC-03 target. Either restate them for in-scope breaks only (₹113 against ₹264 is a 57% cut), or widen coverage after Sprint 4.
+
+### Sensitivity line
+
+Change one input at a time from the base case (payback = build ÷ net benefit a month):
+
+| Change | Base | Low case | Net / year (INR M) | Payback (months) | ROI year 1 |
+|---|---|---|---|---|---|
+| Base case | – | – | 20.96 | **6.9** | 75% |
+| **To-be review time r** (shakiest: not yet measured) | 9 min | 13 min | 14.05 | **10.2** | 17% |
+| To-be review time r (better case) | 9 min | 6 min | 26.15 | 5.5 | 118% |
+| **Coverage c** (second shakiest: 48% vs 55% disputed) | 48% | 40% | 17.22 | **8.4** | 43% |
+| Coverage c (ops lead's figure) | 48% | 55% | 24.24 | 5.9 | 102% |
+| Analyst cost per minute | INR 12 | INR 10 | 17.22 | 8.4 | 43% |
+| Run cost per break | INR 5 | INR 15 | 17.96 | 8.0 | 50% |
+| Build cost | INR 12M | INR 20M | 20.96 | 11.4 | 5% |
+| **Both shaky inputs low** (r = 13, c = 40%) | – | – | 11.46 | **12.6** | −4% |
+
+**Read:** of the benefit inputs, **review time r** moves the answer most, and nobody has measured it yet. That makes SC-07 (citations) and SC-08 (drafts approved unedited) the value levers, not just quality checks. The build cost moves payback most of all, but it is our own estimate, which 1.7 and 1.8 will replace. If both shaky inputs come in low, year 1 doesn't pay back. **Check first:** time approvals in the Sprint 2 prototype (r), and recount 300 tickets (c) before Day 5.
+
+### Before this goes to the sponsor
+
+| # | Item | Changes | Owner role | By |
+|---|---|---|---|---|
+| 1 | Confirm INR 12/min, and whether INR 440 includes penalties | I6, SC-02 | Client Lead (finance) | Day 4 |
+| 2 | Replace the run cost and build placeholders | I7, I8 | Solution Architect, Platform and DevOps | Day 4 (1.7) |
+| 3 | Recount the routine share (48% or 55%) | I5 | AI Builder | Day 5 |
+| 4 | Split fail penalties by break type | I9, I10 | Client Lead (finance, ageing report) | Day 6 |
+| 5 | Find out whether released capacity can become cash (contractors, overtime) | Cash saved line | Client Lead (ops lead) | Day 6 |
+| 6 | Time real approvals | I4 | Trust and Eval | Day 11 |
 
 ---
 
