@@ -33,11 +33,12 @@ backend/                 Python 3.12, uv, ruff, pytest
     observability/       logging with redaction; Langfuse later
     llm/                 Bedrock Converse wrapper (tokens + cost per call)
     mock/                in-memory trade/SSI/break data (replace with data pack services)
+    datagen/             synthetic data pack generator (`uv run sdc-datagen`)
   tests/unit, tests/integration
   evals/                 golden_set.jsonl, run_evals.py (CI eval gate)
 frontend/                React + TS + Vite, Vitest + Testing Library
 docs/01-discovery … 07-runbook, role-logs/
-data/                    synthetic data pack (git-ignored except README)
+data/                    synthetic data pack: SSIs, trades, break tickets (see data/README.md)
 infra/                   CDK or Terraform (Sprint 4)
 .github/workflows/ci.yml lint + test + eval gate on every PR
 ```

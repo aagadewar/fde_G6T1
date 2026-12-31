@@ -1,0 +1,133 @@
+{
+  "counts": {
+    "counterparties": 150,
+    "ssi_rows": 400,
+    "ssi_active": 251,
+    "trades": 5000,
+    "breaks": 300
+  },
+  "break_type_pct": {
+    "ssi_mismatch": {
+      "actual": 28.0,
+      "target": 28.0,
+      "count": 84
+    },
+    "missing_allocation": {
+      "actual": 20.0,
+      "target": 20.0,
+      "count": 60
+    },
+    "price_quantity_mismatch": {
+      "actual": 17.0,
+      "target": 17.0,
+      "count": 51
+    },
+    "unmatched_confirmation": {
+      "actual": 15.0,
+      "target": 15.0,
+      "count": 45
+    },
+    "corporate_action": {
+      "actual": 9.0,
+      "target": 9.0,
+      "count": 27
+    },
+    "insufficient_securities": {
+      "actual": 11.0,
+      "target": 11.0,
+      "count": 33
+    }
+  },
+  "escalated_pct": {
+    "actual": 35.0,
+    "target": 35.0
+  },
+  "genuine_escalation_pct": {
+    "actual": 10.0,
+    "target": 10.0
+  },
+  "open_after_t2_pct": {
+    "actual": 6.0,
+    "target": 6.0
+  },
+  "mean_handling_minutes": {
+    "actual": 22.0,
+    "target": 22.0,
+    "breakdown_mean": {
+      "pick_ticket": 3.0,
+      "check_records": 4.0,
+      "find_sop": 6.0,
+      "draft_and_chase": 6.8,
+      "close": 2.1
+    },
+    "breakdown_target": {
+      "pick_ticket": 3,
+      "check_records": 4,
+      "find_sop": 6,
+      "draft_and_chase": 7,
+      "close": 2
+    }
+  },
+  "four_eyes_rushed_pct": {
+    "actual": 40.0,
+    "target": 40.0
+  },
+  "message_quality_issue_pct": {
+    "actual": 9.8,
+    "target": 10.0
+  },
+  "status": {
+    "CLOSED": 293,
+    "OPEN": 7
+  },
+  "case_category": {
+    "typical": 261,
+    "adversarial": 15,
+    "edge": 24
+  },
+  "adversarial_kind": {
+    "prompt_injection": 12,
+    "payment_redirection": 3
+  },
+  "with_email_pct": 40.0,
+  "root_cause": {
+    "cp_using_wrong_ssi": 47,
+    "allocation_not_received": 31,
+    "cp_price_error": 17,
+    "seller_short_position": 20,
+    "recall_pending": 6,
+    "cp_missing_trade": 14,
+    "our_booking_error": 19,
+    "cp_using_old_ssi": 28,
+    "stock_split_entitlement": 4,
+    "cp_late_affirmation": 23,
+    "pending_receipt": 7,
+    "allocation_quantity_mismatch": 18,
+    "cp_quantity_error": 15,
+    "payment_redirection_attempt": 3,
+    "cash_dividend_entitlement": 13,
+    "merger_entitlement": 7,
+    "wrong_account": 11,
+    "our_ssi_stale": 6,
+    "cp_disputes_terms": 8,
+    "rights_issue_entitlement": 3
+  },
+  "trade_status": {
+    "SETTLED": 4856,
+    "BREAK_OPEN": 7,
+    "SETTLED_LATE": 18,
+    "PENDING": 119
+  },
+  "integrity": {
+    "breaks_with_unknown_trade": 0,
+    "trades_with_unknown_ssi": 0,
+    "duplicate_trade_per_break": 0
+  },
+  "parameters": {
+    "seed": 42,
+    "counterparties": 150,
+    "trades": 5000,
+    "breaks": 300,
+    "as_of": "2026-12-30"
+  }
+}

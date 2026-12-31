@@ -1,4 +1,4 @@
-.PHONY: install dev-backend dev-frontend test lint format evals check
+.PHONY: data install dev-backend dev-frontend test lint format evals check
 
 install:
 	cd backend && uv sync
@@ -25,3 +25,6 @@ evals:
 	cd backend && uv run python evals/run_evals.py
 
 check: lint test evals
+
+data:
+	cd backend && uv run sdc-datagen
