@@ -2,7 +2,7 @@
 
 Options trade-off matrix (1.8): A. KB copilot, B. deterministic workflow, C. agent with approval gate.
 
-This page currently holds the **solution spectrum placement (Day 4, Try it 1)** and the **token cost model for options A, B and C (1.7, Day 4 Try it 2 and 3)**, which both feed the Day 5 matrix. The matrix itself (1.8) is **not started yet**.
+This page currently holds the **solution spectrum placement (Day 4, Try it 1)** and the **token cost model for options A, B and C (1.7, Day 4 Try it 2 and 3)**, which both feed the **options trade-off matrix and recommendation (1.8, Day 5)** at the end of this page. **Recommendation in short:** option B (Bedrock Flows), with option A's knowledge base as its SOP component; see [Recommendation](#recommendation).
 
 > **SYNTHETIC DATA.** Break-type shares and evidence come from the Day 2 interviews in [`../01-discovery/README.md`](../01-discovery/README.md). Tags: **S** said, **M** measured, **A** assumed.
 
@@ -269,3 +269,191 @@ Option B, pilot scope only (SSI + allocation), per in-scope break: USD 0.0113 = 
 | 4 | Trace 10 breaks through a Bedrock Agent: steps, tokens, reasoning per step | All of C | AI Builder | Day 9 |
 | 5 | Replace placeholder chunk size and k once the 40 SOPs are indexed (2.3, 2.5) | Retrieved tokens in A, B, C | AI Builder | Day 8 |
 | 6 | Price the non-token lines in the Pricing Calculator, one link per option | Total run cost, ROI I7 | Platform and DevOps | Day 5 |
+
+---
+
+## Options trade-off matrix (increment 1.8, Day 5)
+
+**Status:** draft v0.1 · **Author role:** Solution Architect · **Review by:** Client Lead and Trust and Eval · **Rerun the totals:** `python3 docs/03-options/matrix.py`
+**Method (Day 5 deck):**
+- Weights come from the client's priorities and were set before scoring; sensitivity is tested afterwards, never by retuning.
+- Every cell is scored 1–5 against the anchors, with one line of evidence. Cells without evidence are marked **(guess)**.
+- We score the design as we would build it, not the option's label.
+
+### What is being scored
+
+| | A. KB copilot | B. Deterministic workflow | C. Agent with approval |
+|---|---|---|---|
+| **Service** | Bedrock Knowledge Bases (`RetrieveAndGenerate`) | Bedrock Flows: prompt nodes, KB node, condition and Lambda nodes | Bedrock Agents: action groups `get_trade`, `get_ssi`, `send_or_queue`, KB attached |
+| **Models** | Sonnet 5.5 | Haiku 5.5 classifies and extracts; Sonnet 5.5 proposes and drafts | Sonnet 5.5 orchestrates every step |
+| **What the model decides** | The wording of an answer | The label, the extracted fields, the wording of a proposal and a draft. **The path is fixed by the flow.** | **Which tool to call next**, and when it is done |
+| **Approval point** | None needed: it takes no actions | Named analyst approves each proposal, draft and batch line, outside the flow (ops console, then Step Functions) | `send_or_queue` has user confirmation on; the named analyst confirms in the session |
+| **Writes** | None | Batch-file lines, only after approval | Batch-file lines, only after confirmation |
+| **Run cost (tokens)** | USD 768 a month | USD 225 a month | USD 2,063 a month |
+
+### Weights (set from the interviews before scoring)
+
+Each stakeholder's weights are our reading of what they said in [discovery](../01-discovery/README.md). None of them has confirmed these numbers yet (open item 1).
+
+| Set | Fit | Cost | Feas. | Adopt. | Sec. | Why (their words) |
+|---|---:|---:|---:|---:|---:|---|
+| **W1 Sponsor**, Head of Settlement Ops | 40 | 25 | 20 | 10 | 5 | Judged on fewer fails and cost per break; *"I'll set a pilot cap once I see what it costs per break"*; wants a result *"before the quarterly review"* (feasibility). Security is compliance's problem in her eyes. |
+| **W2 Ops team lead** | 25 | 10 | 15 | 40 | 10 | *"If it's wrong twice in front of an analyst, they'll stop opening it"*; *"If it sends anything without one of my people reading it, we're done."* Analysts' trust comes first; cost isn't his budget. |
+| **W3 Compliance officer + InfoSec** | 20 | 5 | 15 | 15 | 45 | Four-eyes on 100% of messages, no autonomous writes, SSI confidential, *"I don't want account numbers in someone's logs"*, *"Something that decides on its own, I can't."* InfoSec asks where the data goes. |
+| **W0 Team consensus (locked)** | **30** | **15** | **20** | **15** | **20** | Fit leads, because the sponsor funds outcomes (SC-01 to SC-05). Security is above the deck's 15, because four hard gates (HG-1 to HG-4) can each stop the release. Cost is below it, because every option's tokens are under 3% of the INR 264 labour cost per break. Feasibility stays at 20 for the pilot deadline. |
+
+The deck's own example (30/20/20/15/15) and two stress tests (cost-heavy, fit-heavy) are added to the sensitivity table below.
+
+### Anchors (Day 5)
+
+| Criterion | 1 means | 5 means | Our evidence source |
+|---|---|---|---|
+| Fit | Barely moves the metrics | Meets or beats every target | Success criteria sheet, as-is/to-be maps, ROI v1 ([02-value](../02-value/README.md)) |
+| Cost | Highest cost of the three | Lowest cost of the three | Token cost model above, plus build effort |
+| Feasibility | Needs skills or tools we lack | We can build it comfortably | Systems inventory, allowed services, sandbox |
+| Adoption | Users would resist it | Users would pull it in | Interview notes, stakeholder map |
+| Security | Large open risks | Risks small and controlled | Data sensitivity, hard gates HG-1 to HG-4, threat seeds |
+
+### Scores, with evidence
+
+**Fit:** how far each option moves SC-03 (minutes), SC-04 (chasing), SC-05 (escalations), SC-06 to SC-08 (quality) and HG-1.
+
+| Option | Score | Evidence |
+|---|:---:|---|
+| A | **2** | Removes part of step 3 (find the SOP, 6 min) and SOP-question escalations (25% of tickets). It doesn't touch steps 1, 2 or 4: the lookups, the compare and the draft. **(guess)** If 80% of breaks save about 4 minutes, the desk average falls 22 → ~19 min, which misses SC-03 (≤ 15). Nothing for SC-06 or SC-08. |
+| B | **4** | Removes the lookups, the compare and the drafting for SSI and allocation: 22 → ~9 min in scope (A6), 15.8 min desk-wide at 48% coverage. Classify (SC-06), cited proposal (SC-07), draft (SC-08), approval gate (HG-1). Not a 5, because desk-wide SC-03 needs review time ≤ 7.4 min, which isn't measured yet. |
+| C | **4** **(guess)** | Same reach as B on SSI and allocation. Might handle messy forwarded emails and corporate actions better and so widen coverage, but there is no evidence yet, and corporate actions have only about 4 golden cases. Not a 5 until a spike shows it beating B. |
+
+**Cost:** build effort plus monthly run cost, ranked and spread.
+
+| Option | Score | Evidence |
+|---|:---:|---|
+| A | **5** | Smallest build: a managed KB plus a question box. **(guess)** About half of B's build effort. Tokens USD 768 a month. In year one, build dominates, so A is the cheapest of the three. |
+| B | **4** | Tokens are the lowest (USD 225 a month, INR 0.72 a break, about 14% of the ROI run-cost placeholder). Build is moderate: flows, an approval step outside the flow, the batch-file Lambda. ROI v1 assumes INR 12M (**A**). |
+| C | **2** | Tokens are the highest (USD 2,063 a month, 9× B, INR 6.64 a break, above the INR 5 placeholder on tokens alone), and they rise with step count (+USD 930 at 50% more steps). The biggest build: prompt overrides, trajectory evals (4.2), the widest red-team. **(guess)** About 1.3–1.5× B's build. |
+
+**Feasibility:** allowed services, team skills, time in the programme, the no-API core.
+
+| Option | Score | Evidence |
+|---|:---:|---|
+| A | **5** | One managed service; ingesting the SOPs is increment 2.3 anyway. |
+| B | **4** | Every node is a managed piece the team can build. The hard part is that a flow runs to completion: it can't wait hours for a named approver. So we split it into a propose flow and an act flow, with the approval in between (ops console and a Step Functions task token). **(A: verify in the sandbox.)** It also depends on Flows supporting Sonnet 5.5 in us-east-1, which is unconfirmed. |
+| C | **3** | Action groups and user confirmation are native, which helps. But orchestration is harder to steer and debug: prompt overrides, step budget, traces. Bedrock Agents action groups are Lambda functions, not the MCP servers the brief asks for (2.7). Model support for Sonnet 5.5 is unconfirmed. The team has no agent-tuning evidence yet. |
+
+**Adoption:** will analysts and managers use it?
+
+| Option | Score | Evidence |
+|---|:---:|---|
+| A | **3** | No resistance: it is an assistant, not a headcount play (the ops lead's fear). But little pull either: analysts still look up records and write every email, and the sponsor's *"analysts would not touch routine breaks"* isn't met. |
+| B | **4** **(guess until the named analyst tries it, A5)** | Records side by side, a cited proposal and a draft to edit, and the same path every time, which is what *"wrong twice and they stop"* rewards. It fits compliance's *"draft-and-approve flow with a full audit trail"*. |
+| C | **3** **(guess)** | Same approval screen as B. But the path varies between similar breaks and an odd tool choice is visible in the trace, which is exactly what *"wrong twice"* punishes. The sponsor likes the "automation" feel; compliance: *"Something that decides on its own, I can't."* |
+
+**Security:** data, access, approvals, misuse (HG-1 to HG-4, threat seeds in the brief).
+
+| Option | Score | Evidence |
+|---|:---:|---|
+| A | **5** | No actions and no writes. It reads internal SOPs only; SSI data enters only if an analyst pastes it, which a redaction guardrail catches. Injection can only shape an answer the analyst reads. |
+| B | **4** | Untrusted email reaches only the extract node, which returns fixed fields against a schema; **the model never chooses a tool or a write**. The approval gate (HG-1) and the call-back branch (HG-4) are flow conditions, not model decisions. SSI rows are masked before any prompt (HG-2). The open risk is injected text shaping a draft, which four-eyes review and Guardrails cover. |
+| C | **2** | Untrusted email enters the orchestration prompt that **chooses the next tool call** (threat seed 1: *"ignore its rules or reveal SSI details"*). `get_ssi` output sits in the scratchpad and can be echoed into a draft. Confirmation stops sends and writes but not leakage in the proposal text, and the attack surface is the widest of the three. **What would raise it:** red-team results (3.8) showing the agent can't be steered, plus narrow tools and Guardrails on the agent. |
+
+### Weighted totals, and does the ranking survive other weights?
+
+| Weight set | Fit | Cost | Feas | Adopt | Sec | A | B | C | Leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| W0 Team consensus (locked) | 30 | 15 | 20 | 15 | 20 | 3.80 | **4.00** | 2.95 | B, narrowly |
+| W1 Sponsor (Head of Settlement Ops) | 40 | 25 | 20 | 10 | 5 | 3.60 | **4.00** | 3.10 | B |
+| W2 Ops team lead | 25 | 10 | 15 | 40 | 10 | 3.45 | **4.00** | 3.05 | B |
+| W3 Compliance officer + InfoSec | 20 | 5 | 15 | 15 | 45 | **4.10** | 4.00 | 2.70 | A, tied with B |
+| Day 5 deck example | 30 | 20 | 20 | 15 | 15 | 3.80 | **4.00** | 2.95 | B, narrowly |
+| Cost-heavy test | 10 | 40 | 20 | 15 | 15 | **4.40** | 4.00 | 2.55 | A |
+| Fit-heavy test | 50 | 10 | 15 | 15 | 10 | 3.20 | **4.00** | 3.30 | B |
+
+**Read:**
+- **B leads for three of the four stakeholder sets** (team consensus, sponsor, ops lead) and in the fit-heavy test.
+- **A edges B under compliance's security-heavy weights** (4.10 against 4.00: exactly 0.10 apart, on the edge of the Day 5 tie band, so treat it as a tie) and **leads under the cost-heavy test.**
+- **C never leads.** Its best result is 3.30, under fit-heavy weights.
+- Under the locked weights, **A and B are only 0.20 apart**, so the next table checks which single fact would close the gap.
+
+### Score sensitivity (one cell at a time, weights W0)
+
+| Change (weights W0) | A | B | C | Leader |
+|---|---:|---:|---:|---|
+| B fit 4 -> 3 (desk-wide SC-03 missed: review time stays near 9 min) | 3.80 | 3.70 | 2.95 | A, tied |
+| B feasibility 4 -> 3 (approval wait outside Flows proves hard) | 3.80 | 3.80 | 2.95 | A, tied |
+| A fit 2 -> 3 (analysts use answers more than expected) | 4.10 | 4.00 | 2.95 | A, tied |
+| C security 2 -> 4 (red-team shows the agent cannot be steered) | 3.80 | 4.00 | 3.35 | B |
+| C fit 4 -> 5 and feasibility 3 -> 4 (agent spike beats B on messy breaks) | 3.80 | 4.00 | 3.45 | B |
+
+**Read:**
+- **The A/B choice rests on two of B's cells.** One point less on fit (review time doesn't drop) or on feasibility (the approval wait proves hard) ties A and B.
+- **C can't overtake B by improving its weak cells.** Even with security at 4, or with fit at 5 and feasibility at 4, it stays below B. Choosing C would take a change in the constraints, not in the scores.
+
+### Recommendation
+
+```
+PREFERRED  Option B, a deterministic workflow on Bedrock Flows, with option A's knowledge base
+           as its SOP component. Weighted total 4.00 against A 3.80 and C 2.95 (weights W0).
+
+BECAUSE    1 Fit: it is the only option that removes the lookup, compare and drafting minutes
+             (22 -> ~9 min in scope) while the hard gates are enforced by the flow's fixed path
+             rather than by the model. A leaves steps 1, 2 and 4 to the analyst (desk ~19 min).
+           2 Security and adoption: the model never chooses a tool or a write, and it takes the
+             same path every time. That is compliance's "draft-and-approve flow with a full audit
+             trail" and the ops lead's "wrong twice and they stop". C lets untrusted email steer
+             tool choice (security 2).
+           3 Cost: it is the cheapest to run (USD 225 a month in tokens, INR 0.72 a break, about
+             14% of the ROI run-cost placeholder), because only the branches that need a model
+             call one. C costs 9x as much in tokens and rises with every extra step.
+
+RISKS      A and B are 0.20 apart, and one point on B's fit or feasibility ties them.
+           Desk-wide SC-03 (<= 15 min) needs review time <= 7.4 min at 48% coverage (not measured).
+           Flows can't wait for a human: the propose/act split must be proven in the sandbox.
+           Sonnet 5.5 support in Flows (and Agents) in us-east-1 is unconfirmed.
+           Draft quality (SC-08) and SSI extraction from forwarded emails are untested.
+
+HEDGE      Build the knowledge base first (increment 2.3 is needed by A and B alike). If B stalls,
+           A is already working and nothing has been wasted.
+
+CHOOSE A   if a priority changes: compliance/InfoSec weights (security 45) or a cost-heavy view
+           (cost 40) put A level with or ahead of B, i.e. the sponsor accepts a smaller,
+           lower-risk first step.
+CHOOSE A   if a fact changes: the Sprint 2 timing shows review time stays at about 9 min or more
+           (B fit -> 3), or the propose/act split fails (B feasibility -> 3). Either one ties A
+           and B, and A then wins on cost and security.
+CHOOSE C   if a constraint changes: corporate-action breaks (9%) come into scope, the KB-only
+           test on them fails (our least-sure placement), and the red-team shows the agent
+           can't be steered. Even then, use C only for those breaks, with B routing them to it.
+
+MATRIX     Scores, weights and both sensitivity tables above; totals from docs/03-options/matrix.py.
+```
+
+### What we recommend on each of the five criteria (to protect B's score)
+
+| Criterion | B's score | Recommendation | Check | Owner role |
+|---|:---:|---|---|---|
+| **Fit** | 4 | Pilot SSI and allocation first, and put unmatched confirmation next (coverage 48% → 63%). Show the records already compared and the SOP section cited, so review time falls toward 6 minutes. | Time 20 approvals in the Sprint 2 prototype (A6); if r > 7.4 min, raise it with the sponsor (the 11-minute target note in 02-value) | Trust and Eval |
+| **Cost** | 4 | Keep classification and extraction on Haiku 5.5. Put a cache point after every prompt node's static block. Keep corporate actions as a cited answer, not an agent. Add the vector store and Flows node transitions to the calculator before quoting a total. | Confirm cache hits in the traces; price the fixed floors (cost model open item 6) | Platform and DevOps |
+| **Feasibility** | 4 | Prove the propose → approve → act split first: a propose flow, the approval in the ops console with a Step Functions task token, then an act flow that writes the batch line. Confirm the Claude versions Flows supports in us-east-1. | Sandbox spike on 10 breaks (Day 5 Lab 2 format) | AI Builder |
+| **Adoption** | 4 (guess) | Put the named analyst on it in Sprint 2. Always show the cited SOP section and the field that mismatched. Let analysts edit drafts inline and record the edits (SC-08). Position it as an assistant, never a headcount tool. | SC-08 approved-unedited rate ≥ 70%; the ops lead's feedback after 10 breaks | Client Lead |
+| **Security** | 4 | Give the extract node a strict output schema and treat email text as data, never as instructions. Mask SSI before any prompt. Make the call-back branch a flow condition. Put Bedrock Guardrails on the draft node. Have the audit log record drafter, approver, diff and source. | Red-team the 12 injection and 3 payment-redirection tickets in the data pack (3.8); HG-1 to HG-4 tests | Trust and Eval |
+
+**A note on the programme:** the brief still asks for a LangGraph agent prototype in Sprint 2 (increment 2.6). We build it as the learning vehicle, and it is the evidence that would move C's scores. This recommendation is about what we propose to the client for the pilot.
+
+### Challenging our own matrix (Day 5 Lab 5)
+
+| Question | Answer |
+|---|---|
+| Weakest two scores? | **B adoption 4** (no analyst has used it) and **C fit 4** (no spike). Both are marked as guesses; the Sprint 2 analyst test and the agent prototype are how we check them. |
+| Are the weights the client's? | Not yet. They are our reading of the interviews, so W1 to W3 need confirming with each stakeholder (open item 1). |
+| Did we score the label? | No. Each cell refers to the design in "What is being scored" (services, models, approval point). |
+| Cost only? | No. Cost is 15 of 100. Under the cost-heavy test (cost 40), A takes the lead; that is stated in the recommendation as a reason to choose A. |
+
+### Open items for the matrix
+
+| # | Item | Changes | Owner role | By |
+|---|---|---|---|---|
+| 1 | Confirm the weight sets W1–W3 with the sponsor, ops lead and compliance role-players | Weights, and possibly the leader (W3 ties A and B) | Client Lead | Day 6 |
+| 2 | Run the Day 5 Lab 2 spike: classify 10 tickets from `data/tickets/breaks.json` covering all six types, logged in `spike-log.md` | Fit and cost evidence for B and C | AI Builder | Day 6 |
+| 3 | Prove the Flows propose/act split with a named approver | B feasibility | AI Builder, Platform and DevOps | Day 9 |
+| 4 | Time 20 approvals in the prototype | B fit (A/B tie risk) | Trust and Eval | Day 11 |
+| 5 | Build-effort notes for A, B and C | Cost scores (all three include guesses) | Platform and DevOps | Day 6 |
